@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://typedock.com/schemas/listing.schema.json",
+  "title": "TypeDock Marketplace Listing Metadata (listing.json)",
+  "description": "Storefront, discovery, i18n, compatibility, and transparency metadata for a TypeDock Marketplace item.",
+  "type": "object",
+  "required": [
+    "slug",
+    "type",
+    "default_locale",
+    "i18n",
+    "category",
+    "license",
+    "author",
+    "compatibility"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "description": "Must match the directory name and (for plugins) package/plugin.json slug."
+    },
+    "type": {
+      "type": "string",
+      "enum": ["plugin", "theme", "embed"]
+    },
+    "default_locale": {
+      "type": "string",
+      "enum": ["en", "ja"],
+      "description": "Primary language authored by the submitter. Either en or ja is accepted."
+    },
+    "i18n": {
+      "type": "object",
+      "description": "Localized storefront metadata. At least one of en or ja must be provided.",
+      "anyOf": [
+        { "required": ["en"] },
+        { "required": ["ja"] }
+      ],
+      "additionalProperties": {
+        "type": "object",
+        "required": ["display_name", "tagline"],
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "tagline": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 140,
+            "description": "Short 1-sentence summary shown on catalog cards. Avoid filler like 'This is a TypeDock plugin'."
+          },
+          "readme": {
+            "type": "string",
+            "description": "Optional localized README filename (e.g. README.ja.md). Defaults to README.md."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "content-editing",
+        "forms-and-leads",
+        "seo-and-analytics",
+        "security-and-auth",
+        "integrations",
+        "monetization",
+        "blog-and-magazine",
+        "docs-and-knowledge",
+        "portfolio-and-business",
+        "embed-cards",
+        "embed-lists",
+        "utilities"
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{1,24}$"
+      },
+      "description": "Up to 5 lowercase hyphenated search tags."
+    },
+    "license": {
+      "type": "string",
+      "minLength": 2,
+      "description": "OSI-approved SPDX license identifier (e.g. MIT, Apache-2.0, GPL-3.0-or-later, AGPL-3.0-or-later)."
+    },
+    "author": {
+      "type": "object",
+      "required": ["name", "github"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "github": { "type": "string", "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$" },
+        "url": { "type": "string", "format": "uri" }
+      },
+      "additionalProperties": false
+    },
+    "compatibility": {
+      "type": "object",
+      "required": ["min_typedock_version"],
+      "properties": {
+        "min_typedock_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[A-Za-z0-9.-]+)?$"
+        },
+        "tested_up_to": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[A-Za-z0-9.-]+)?$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "disclosures": {
+      "type": "object",
+      "description": "User-facing transparency disclosures shown before installation.",
+      "properties": {
+        "external_services": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "domains", "purpose"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "domains": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 3 }
+              },
+              "purpose": { "type": "string", "minLength": 5, "maxLength": 200 },
+              "privacy_policy_url": { "type": "string", "format": "uri" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "requires_account": { "type": "boolean", "default": false },
+        "paid_service_required": { "type": "boolean", "default": false },
+        "uses_external_iframe": { "type": "boolean", "default": false },
+        "collects_pii": { "type": "boolean", "default": false }
+      },
+      "additionalProperties": false
+    },
+    "assets": {
+      "type": "object",
+      "properties": {
+        "icon": {
+          "type": "string",
+          "pattern": "^store-assets/[a-zA-Z0-9._-]+\\.(png|webp)$"
+        },
+        "screenshots": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "required": ["path"],
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^store-assets/[a-zA-Z0-9._-]+\\.(png|jpg|jpeg|webp)$"
+              },
+              "caption": {
+                "type": "object",
+                "additionalProperties": { "type": "string", "maxLength": 120 }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "links": {
+      "type": "object",
+      "properties": {
+        "homepage": { "type": "string", "format": "uri" },
+        "support": { "type": "string", "format": "uri" },
+        "security_contact": { "type": "string", "minLength": 3 },
+        "demo": { "type": "string", "format": "uri" },
+        "source_repo": { "type": "string", "format": "uri" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

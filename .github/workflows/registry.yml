@@ -1,0 +1,42 @@
+name: Registry
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r requirements.txt
+      - name: Protect released hashes on pull requests
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git cat-file -e "$BASE:releases.lock.json"; then
+            git show "$BASE:releases.lock.json" > "$RUNNER_TEMP/previous.json"
+            python - "$RUNNER_TEMP/previous.json" <<'PY'
+          import json, sys
+          old = json.load(open(sys.argv[1]))
+          new = json.load(open('releases.lock.json'))
+          if not old.items() <= new.items():
+              sys.exit("Do not change or remove pinned versions")
+          PY
+          fi
+      - run: python scripts/validate_pr.py --all
+      - run: python scripts/build_catalog.py
+      - run: python -m unittest discover -s tests -v
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          name: registry-preview
+          path: dist/

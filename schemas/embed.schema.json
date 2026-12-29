@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://typedock.com/schemas/embed.schema.json",
+  "title": "TypeDock Embed Manifest (embed.json)",
+  "description": "Declarative manifest for a TypeDock embed template located at embeds/<slug>/embed.json.",
+  "type": "object",
+  "required": ["name", "version"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "author": { "type": "string" },
+    "source_types": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["posts", "pages", "items"]
+      },
+      "uniqueItems": true,
+      "description": "Supported content source types. Defaults to ['posts', 'pages'] when omitted."
+    },
+    "settings": {
+      "type": "object",
+      "description": "Optional embed template customization settings."
+    }
+  },
+  "additionalProperties": false
+}

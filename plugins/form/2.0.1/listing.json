@@ -1,0 +1,42 @@
+{
+  "slug": "form",
+  "type": "plugin",
+  "default_locale": "en",
+  "i18n": {
+    "en": {
+      "display_name": "Form Block",
+      "tagline": "Embed forms, save submissions and optionally notify recipients by email or webhook."
+    },
+    "ja": {
+      "display_name": "フォームブロック",
+      "tagline": "フォームの設置、送信内容の保存、メールやWebhookでの通知に対応。"
+    }
+  },
+  "category": "forms-and-leads",
+  "tags": [
+    "form"
+  ],
+  "license": "Apache-2.0",
+  "author": {
+    "name": "TypeDock",
+    "github": "typedock"
+  },
+  "compatibility": {
+    "min_typedock_version": "0.8.1"
+  },
+  "disclosures": {
+    "collects_pii": true,
+    "external_services": [
+      {
+        "name": "Optional webhook and mail delivery",
+        "domains": [
+          "operator-configured"
+        ],
+        "purpose": "Forward submission data to the destination configured by the site administrator."
+      }
+    ]
+  },
+  "links": {
+    "source_repo": "https://github.com/typedock/typedock/tree/bc6ec46e53e0453a94f988d440e5896123c490e2/plugins/form"
+  }
+}

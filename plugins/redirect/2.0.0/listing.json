@@ -1,0 +1,34 @@
+{
+  "slug": "redirect",
+  "type": "plugin",
+  "default_locale": "en",
+  "i18n": {
+    "en": {
+      "display_name": "URL Redirects",
+      "tagline": "Manage exact and regex 301/302 URL redirects with hit tracking."
+    },
+    "ja": {
+      "display_name": "リダイレクト",
+      "tagline": "完全一致または正規表現による転送とアクセス数の記録。"
+    }
+  },
+  "category": "utilities",
+  "tags": [
+    "redirect"
+  ],
+  "license": "Apache-2.0",
+  "author": {
+    "name": "TypeDock",
+    "github": "typedock"
+  },
+  "compatibility": {
+    "min_typedock_version": "0.8.1"
+  },
+  "disclosures": {
+    "collects_pii": false,
+    "external_services": []
+  },
+  "links": {
+    "source_repo": "https://github.com/typedock/typedock/tree/bc6ec46e53e0453a94f988d440e5896123c490e2/plugins/redirect"
+  }
+}
