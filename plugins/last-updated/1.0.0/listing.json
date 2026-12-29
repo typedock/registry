@@ -1,0 +1,15 @@
+{
+  "slug": "last-updated",
+  "type": "plugin",
+  "default_locale": "en",
+  "i18n": {
+    "en": {"display_name": "Last Updated", "tagline": "Display the date of the last edit on a post."},
+    "ja": {"display_name": "最終更新日", "tagline": "記事を最後に編集した日付を表示します。"}
+  },
+  "category": "content-editing",
+  "tags": ["date", "post"],
+  "license": "Apache-2.0",
+  "author": {"name": "TypeDock", "github": "typedock"},
+  "compatibility": {"min_typedock_version": "0.9.0"},
+  "disclosures": {"collects_pii": false, "external_services": []}
+}

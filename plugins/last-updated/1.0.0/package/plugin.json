@@ -1,0 +1,8 @@
+{
+  "slug": "last-updated",
+  "name": "Last Updated",
+  "version": "1.0.0",
+  "author": "TypeDock",
+  "description": "Show the last edit date of the current post.",
+  "entry": "plugin.js"
+}

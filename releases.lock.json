@@ -1,4 +1,5 @@
 {
   "plugin/form@2.0.1": "c1c5cd535550f6880967c81a3252b8cd62f8bfb1a778c170d10008e00149dfc8",
+  "plugin/last-updated@1.0.0": "b6a35ebf168e66c175a05f47bac7bece03460d26d98762e11846683a2092ec00",
   "plugin/redirect@2.0.0": "c96f517539da60806ff6dc4eff6b027ccea4a1fe028ff63f65ab9cf67fcbeecd"
 }
