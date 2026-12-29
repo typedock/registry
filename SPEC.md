@@ -34,4 +34,15 @@ The preview builds the same immutable ZIPs under v2/packages/ and groups release
 
 The reference consumer is [TypeDock 6586d3b](https://github.com/typedock/typedock/tree/6586d3b5aa49634912db30057643ce0593366932/internal/registry). Its default endpoint is https://registry.typedock.com/v2. It verifies catalog.json.sig over the exact catalog bytes using typedock-registry-catalog-v2. The CI run ID is only a preview generation. Never publish the preview as a production catalog.
 
-Before production, provision a dedicated registry key and embed only its public key in TypeDock. Serialize publication, allocate a fresh increasing generation for every distinct signed catalog including retries, sign with the pinned tdsign tool, publish a consistent set of files, and verify from outside. Schedule refresh before expiry and monitor failures. No publishing is enabled by this change.
+Before production, provision a dedicated registry key and embed only its public key in TypeDock. Serialize publication, allocate a fresh increasing generation for every distinct signed catalog including retries, sign with the pinned tdsign tool, publish a consistent set of files, and verify from outside. Schedule refresh before expiry and monitor failures. Production delivery uses a separate workflow described below.
+
+## Signed delivery
+
+The Signed registry workflow builds on main, daily at 02:17 UTC and on manual dispatch. A workflow PR runs only the unsigned build and ephemeral client test. Publication requires the following repository settings before merge.
+
+1. Restrict the release environment to main. Set its environment secret TYPEDOCK_REGISTRY_SIGNING_KEY to the dedicated registry signing key. Protect main and review workflow changes. Keep the core release key separate.
+2. Set Pages to GitHub Actions, configure and verify registry.typedock.com and HTTPS, and allow deployments from main to the github-pages environment. Verify the canonical hostname against the TypeDock default before releasing the client.
+3. Check the first main deployment. The signing job builds tdsign from the pinned core revision, checks the key against its registry keyring, signs catalog.json and verifies the detached signature. The deployment job checks both hashes and every ZIP at the Pages endpoint. Only v2 is deployed.
+4. Monitor failed schedules and expiry. Start a fresh dispatch on main for recovery. Do not redeploy old runs. Generations use UTC milliseconds at build time in a serialized workflow. Reissue old content as a fresh generation when reverting. Update CORE_SHA deliberately for key rotations.
+
+The preview artifacts in the Registry workflow remain unsigned and are never used for production signing.

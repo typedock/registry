@@ -22,7 +22,7 @@ python -m unittest discover -s tests -v
 
 The build replaces the generated `dist/` directory. Open `dist/catalog.json` and choose an exact version. For a manual install, use the corresponding ZIP under `dist/packages/plugins/`. If the plugin is already bundled, use a disposable test site without that copy to test a fresh install. Keep the same slug when updating an existing installation.
 
-CI builds preview artifacts only. The tests exercise the packaged JavaScript in Node with a mock TypeDock context. They do not verify a live Goja installation, external delivery, or a production site. There is no public update feed or automatic install in this phase.
+The Registry check builds preview artifacts only. The tests exercise the packaged JavaScript in Node with a mock TypeDock context. They do not verify a live Goja installation, external delivery, or a production site. The separate Signed registry workflow handles v2 distribution.
 
 See the [v1 specification](SPEC.md), [maintainer guide](GUIDELINES.md), and [release hashes](releases.lock.json).
 
@@ -31,3 +31,7 @@ See the [v1 specification](SPEC.md), [maintainer guide](GUIDELINES.md), and [rel
 Run `python scripts/catalog_v2.py --generation 1` to rebuild the preview. The v1 output remains at dist/catalog.json. The v2 client uses dist/v2/catalog.json and paths relative to that file. See [the v2 preview contract](SPEC.md#v2-integration-preview).
 
 CI tests the TypeDock client from the merge of typedock/typedock#52. It generates a disposable key in memory, serves the detached signature on a local TLS server, downloads the packages, searches the catalog in Japanese, and installs the [Last Updated block](plugins/last-updated/1.0.0/README.md) on an empty SQLite site. It checks disabled-by-default installation, explicit activation and Goja rendering. CI preview artifacts contain no private key or production signature.
+
+## Production distribution
+
+See [signed delivery](SPEC.md#signed-delivery) for the release environment, Pages prerequisites and first-deployment checks. The production workflow signs only on main. It never publishes preview artifacts.
