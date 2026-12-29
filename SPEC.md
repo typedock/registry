@@ -27,3 +27,11 @@ Append records to the revoked array in revoked.json. For example:
 List existing versions explicitly. Each version may occur once. A rebuild excludes only matching ZIPs and catalog items, retains their hashes and sources, and carries the advisory in the catalog. Consumers must check revocations first. This cannot remove existing installations, cached downloads or historical Git objects.
 
 A hash from an unsigned catalog alone cannot authenticate a publisher. Preview builds are for review and manual testing. Before automatic network installation, define signed catalog verification, trusted keys, freshness, revocation refresh and failure handling. No public publishing, third-party review pipeline, runtime kill switch or package manager is part of v1.
+
+## V2 integration preview
+
+The preview builds the same immutable ZIPs under v2/packages/ and groups releases by slug in v2/catalog.json. The UTF-8 JSON uses schema_version 2, registry_id typedock-official, signature_subject catalog.json, positive generation, UTC issued_at and expires_at seven days apart. Each plugin has localized translations, metadata from the numerically latest available version and per-release compatibility, disclosure, size, SHA-256 and download_path. Revoked versions are omitted from downloads and retained as plugin-level advisories, including after complete withdrawal.
+
+The reference consumer is [TypeDock 6586d3b](https://github.com/typedock/typedock/tree/6586d3b5aa49634912db30057643ce0593366932/internal/registry). Its default endpoint is https://registry.typedock.com/v2. It verifies catalog.json.sig over the exact catalog bytes using typedock-registry-catalog-v2. The CI run ID is only a preview generation. Never publish the preview as a production catalog.
+
+Before production, provision a dedicated registry key and embed only its public key in TypeDock. Serialize publication, allocate a fresh increasing generation for every distinct signed catalog including retries, sign with the pinned tdsign tool, publish a consistent set of files, and verify from outside. Schedule refresh before expiry and monitor failures. No publishing is enabled by this change.

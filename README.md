@@ -25,3 +25,9 @@ The build replaces the generated `dist/` directory. Open `dist/catalog.json` and
 CI builds preview artifacts only. The tests exercise the packaged JavaScript in Node with a mock TypeDock context. They do not verify a live Goja installation, external delivery, or a production site. There is no public update feed or automatic install in this phase.
 
 See the [v1 specification](SPEC.md), [maintainer guide](GUIDELINES.md), and [release hashes](releases.lock.json).
+
+## Registry v2 integration preview
+
+Run `python scripts/catalog_v2.py --generation 1` to rebuild the preview. The v1 output remains at dist/catalog.json. The v2 client uses dist/v2/catalog.json and paths relative to that file. See [the v2 preview contract](SPEC.md#v2-integration-preview).
+
+CI tests the TypeDock client from the merge of typedock/typedock#52. It generates a disposable key in memory, serves the detached signature on a local TLS server, downloads the packages, searches the catalog in Japanese, and installs the [Last Updated block](plugins/last-updated/1.0.0/README.md) on an empty SQLite site. It checks disabled-by-default installation, explicit activation and Goja rendering. CI preview artifacts contain no private key or production signature.
