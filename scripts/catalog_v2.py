@@ -24,12 +24,12 @@ def generate(preview, generation, issued):
     if generation < 1 or issued.tzinfo is None:
         raise ValueError('Expected positive generation and timezone-aware timestamp')
     issued = issued.astimezone(timezone.utc).replace(microsecond=0)
-    plugins = {}
+    groups = {'plugin': {}, 'theme': {}}
     items = sorted(preview['items'], key=lambda item: (
         item['slug'], tuple(map(int, item['version'].split('.')))))
     for item in items:
         slug = item['slug']
-        entry = plugins.setdefault(slug, dict(slug=slug, releases=[], revoked={}))
+        entry = groups[item.get('type', 'plugin')].setdefault(slug, dict(slug=slug, releases=[], revoked={}))
         translations = {lang: dict(name=tr['display_name'], summary=tr['tagline'])
                         for lang, tr in item['i18n'].items()}
         entry.update(default_locale=item['default_locale'], translations=translations,
@@ -41,14 +41,15 @@ def generate(preview, generation, issued):
     for record in preview['revoked']:
         slug = record['slug']
         # Keep a tombstone even when the last downloadable release is withdrawn.
-        entry = plugins.setdefault(slug, dict(slug=slug, releases=[], revoked={},
+        entry = groups[record.get('type', 'plugin')].setdefault(slug, dict(slug=slug, releases=[], revoked={},
                                    translations={'en': dict(name=slug, summary='Withdrawn')}))
         for version in record['versions']:
             entry['revoked'][version] = dict(reason=record['reason'], revoked_at=record['revoked_at'])
     return dict(schema_version=2, registry_id='typedock-official', generation=generation,
                 signature_subject='catalog.json', issued_at=issued.strftime('%Y-%m-%dT%H:%M:%SZ'),
                 expires_at=(issued + timedelta(days=7)).strftime('%Y-%m-%dT%H:%M:%SZ'),
-                plugins=[plugins[k] for k in sorted(plugins)])
+                plugins=[groups['plugin'][k] for k in sorted(groups['plugin'])],
+                themes=[groups['theme'][k] for k in sorted(groups['theme'])])
 
 
 if __name__ == '__main__':

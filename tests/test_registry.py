@@ -86,3 +86,39 @@ class RegistryTests(unittest.TestCase):
         listing.write_text(encode(dict(read(listing), disclosures={})))
         with self.assertRaisesRegex(ValueError, 'disclosure'):
             build(self.root)
+
+    def test_theme_distribution(self):
+        from catalog_v2 import generate
+        from datetime import datetime, timezone
+        now = datetime(2027, 1, 1, tzinfo=timezone.utc)
+        rev = self.root/'revoked.json'
+        rev.write_text('{"revoked":[]}')
+        preview = build(self.root)
+        v1 = read(self.dist/'catalog.json')
+        self.assertTrue(all(i['type'] == 'plugin' for i in v1['items']))
+        catalog = generate(preview, 1, now)
+        kinari = next(t for t in catalog['themes'] if t['slug'] == 'kinari')
+        rel = next(r for r in kinari['releases'] if r['version'] == '1.1.0')
+        self.assertEqual(rel['download_path'], 'packages/themes/kinari/1.1.0.zip')
+        self.assertIn('fonts.gstatic.com', str(rel['disclosures']))
+        path = self.dist/rel['download_path']
+        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), rel['sha256'])
+        rev.write_text(encode(dict(revoked=[dict(type='theme', slug='kinari',
+            versions=['1.1.0'], reason='test', revoked_at='2026-12-31T00:00:00Z')])))
+        after = generate(build(self.root), 2, now)
+        self.assertFalse(path.exists())
+        self.assertEqual(catalog['plugins'], after['plugins'])
+        self.assertEqual(read(self.dist/'catalog.json'), v1)
+        item = next(t for t in after['themes'] if t['slug'] == 'kinari')
+        self.assertIn('1.1.0', item['revoked'])
+
+    def test_theme_identity_and_lock(self):
+        release = self.root/'themes/kinari/1.1.0'
+        manifest = release/'package/theme.json'
+        manifest.write_text(encode(dict(read(manifest), version='2.0.0')))
+        with self.assertRaisesRegex(ValueError, 'identity mismatch'):
+            build(self.root, extend=True)
+        shutil.copy(ROOT/'themes/kinari/1.1.0/package/theme.json', manifest)
+        (release/'package/layouts/base.html').write_text('changed')
+        with self.assertRaisesRegex(ValueError, 'modified'):
+            build(self.root, extend=True)

@@ -146,7 +146,7 @@ jobs:
           fetch_exact catalog.json "$EXPECT_CATALOG"
           fetch_exact catalog.json.sig "$EXPECT_SIGNATURE"
           jq -e '.schema_version == 2 and .registry_id == "typedock-official"' catalog.json
-          jq -r '.plugins[].releases[] | [.download_path,.sha256] | @tsv' catalog.json > packages.tsv
+          jq -r '(.plugins[], .themes[]) | .releases[] | [.download_path,.sha256] | @tsv' catalog.json > packages.tsv
           while read -r path sha; do
             curl --fail --silent --show-error --retry 3 --retry-all-errors "${BASE%/}/v2/$path" -o package.zip
             echo "$sha  package.zip" | sha256sum -c -
