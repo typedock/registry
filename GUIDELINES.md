@@ -7,3 +7,5 @@
 5. Submit source, listing, documentation and lock in the same change. Exclude dist/. For an urgent withdrawal, follow the [exact version procedure](SPEC.md#withdrawal-and-trust), rebuild and check unaffected downloads. Handle downstream notices separately.
 
 Community submissions, translations by AI, external PR labeling and automatic deployment are deferred. Do not run unreviewed contributions with credentials.
+
+For official themes use `python scripts/validate_pr.py --item themes/kinari/1.1.0` with the release path. Check the default theme dependencies, template syntax and external requests from HTML, CSS and browser scripts. Use the same lock, repeatability and withdrawal procedure with type theme. Test installation and replacement through the theme loader.

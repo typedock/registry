@@ -1,0 +1,30 @@
+{
+  "slug": "kinari",
+  "type": "theme",
+  "default_locale": "en",
+  "i18n": {
+    "en": {
+      "display_name": "Kinari",
+      "tagline": "A paper-toned magazine theme with configurable colors, typography, layout and navigation slots."
+    },
+    "ja": {
+      "display_name": "Kinari",
+      "tagline": "生成りの紙を思わせる雑誌風テーマ。管理画面で配色・書体・レイアウトを変更でき、ヘッダーとフッターはスロットで構成できます。"
+    }
+  },
+  "category": "blog-and-magazine",
+  "tags": ["magazine", "blog", "documentation"],
+  "license": "Apache-2.0",
+  "author": {"name": "TypeDock", "github": "typedock"},
+  "compatibility": {"min_typedock_version": "0.9.0"},
+  "disclosures": {
+    "collects_pii": false,
+    "external_services": [
+      {
+        "name": "Google Fonts",
+        "domains": ["fonts.googleapis.com", "fonts.gstatic.com"],
+        "purpose": "Visitors' browsers request stylesheets and fonts from Google, exposing their IP address and request metadata to Google."
+      }
+    ]
+  }
+}

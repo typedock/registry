@@ -34,13 +34,13 @@ def archive(path):
 def revoked_keys(records, keys):
     blocked = set()
     for r in records:
-        if r['type'] != 'plugin' or not isinstance(r['versions'], list) or not r['versions']:
-            raise ValueError('Expected exact plugin versions')
+        if r['type'] not in ('plugin', 'theme') or not isinstance(r['versions'], list) or not r['versions']:
+            raise ValueError('Expected exact package versions')
         if not r['reason'].strip() or not r['revoked_at'].endswith('Z'):
             raise ValueError('Missing reason or UTC date')
         datetime.fromisoformat(r['revoked_at'].replace('Z', '+00:00'))
         for v in r['versions']:
-            key = f"plugin/{r['slug']}@{v}"
+            key = f"{r['type']}/{r['slug']}@{v}"
             if key not in keys or key in blocked:
                 raise ValueError(f'Unknown or duplicate revocation {key}')
             blocked.add(key)
@@ -59,11 +59,12 @@ def build(root=ROOT, extend=False):
         out = Path(temp)
         for directory, listing in releases(root):
             slug, version = listing['slug'], directory.name
-            key = f'plugin/{slug}@{version}'
+            kind = listing['type']
+            key = f'{kind}/{slug}@{version}'
             data = archive(directory)
             sha = hashlib.sha256(data).hexdigest()
             hashes[key] = sha
-            url = f'packages/plugins/{slug}/{version}.zip'
+            url = f'packages/{kind}s/{slug}/{version}.zip'
             target = out / url
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
@@ -77,7 +78,10 @@ def build(root=ROOT, extend=False):
         for key in blocked:
             (out / entries.pop(key)['download_url']).unlink()
         catalog = dict(schema_version=1, items=list(entries.values()), revoked=revoked)
-        (out / 'catalog.json').write_text(encode(catalog), encoding='utf-8')
+        # Keep the original offline v1 catalog plugin-only.
+        v1 = dict(schema_version=1, items=[i for i in catalog['items'] if i['type'] == 'plugin'],
+                  revoked=[r for r in revoked if r['type'] == 'plugin'])
+        (out / 'catalog.json').write_text(encode(v1), encoding='utf-8')
         if extend:
             lock.write_text(encode(hashes), encoding='utf-8')
         if dest.exists():

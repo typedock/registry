@@ -4,7 +4,7 @@
 
 The unit of distribution is a plugin release identified by `plugin/<slug>@<version>`. Registry v1 accepts official Goja plugins only. The manifest slug stays identical to the runtime slug so that existing settings, routes, events and KV namespaces survive migration. Slugs match `^[a-z0-9][a-z0-9_-]{0,63}$`. Versions are exact non-negative major.minor.patch triples without leading zeros. Range solving and dependencies are out of scope.
 
-Each version lives in `plugins/<slug>/<version>/`. Store the English README and bilingual or single-language listing next to the package. Keep the original plugin.json and plugin.js in package/ along with LICENSE and NOTICE. Only package/ enters the ZIP. Reserved theme and embed schemas are drafts. They do not enable those kinds.
+Each version lives in `plugins/<slug>/<version>/`. Store the English README and bilingual or single-language listing next to the package. Keep the original plugin.json and plugin.js in package/ along with LICENSE and NOTICE. Only package/ enters the ZIP. Themes use the v2 extension below. Embeds remain reserved.
 
 The two initial releases are snapshots of upstream v0.8.1. Upstream remains the bundled source until a separate distribution change. Do not remove existing bundles or change their slug. Coordinate new upstream releases to avoid divergent copies.
 
@@ -14,7 +14,7 @@ Builds produce UTF-8 JSON at `dist/catalog.json`. The root has integer schema_ve
 
 ZIP entries are sorted by source path, relative to a single slug directory, with forward slashes, a fixed 1980-01-01 timestamp, Unix regular file permissions 0644 and ZIP_STORED. This avoids output drift across compression libraries. Source files and archive each have a 20 MiB aggregate limit. Preserve LF line endings. Exclude links, hidden files, and paths outside the package. Implementations must validate manifests and paths independently of the registry before installing.
 
-Each `releases.lock.json` entry maps an exact plugin identity to its ZIP SHA-256. Existing hashes must never change or disappear. Preserve previous source directories to regenerate older ZIPs. The lock covers package bytes only. Correcting a listing does not require repacking. For a changed runtime or notice, add a new version. Pull request CI compares the lock to the base branch. Require review of lock additions and protect the default branch before accepting outside contributions.
+Each `releases.lock.json` entry maps an exact package identity to its ZIP SHA-256. Existing hashes must never change or disappear. Preserve previous source directories to regenerate older ZIPs. The lock covers package bytes only. Correcting a listing does not require repacking. For a changed runtime or notice, add a new version. Pull request CI compares the lock to the base branch. Require review of lock additions and protect the default branch before accepting outside contributions.
 
 ## Withdrawal and trust
 
@@ -35,6 +35,12 @@ The preview builds the same immutable ZIPs under v2/packages/ and groups release
 The reference consumer is [TypeDock 6586d3b](https://github.com/typedock/typedock/tree/6586d3b5aa49634912db30057643ce0593366932/internal/registry). Its default endpoint is https://registry.typedock.com/v2. It verifies catalog.json.sig over the exact catalog bytes using typedock-registry-catalog-v2. The CI run ID is only a preview generation. Never publish the preview as a production catalog.
 
 Before production, provision a dedicated registry key and embed only its public key in TypeDock. Serialize publication, allocate a fresh increasing generation for every distinct signed catalog including retries, sign with the pinned tdsign tool, publish a consistent set of files, and verify from outside. Schedule refresh before expiry and monitor failures. Production delivery uses a separate workflow described below.
+
+## Official themes in v2
+
+The signed root has an additional `themes` array. Theme entries follow the plugin metadata and per-release structure, with paths `packages/themes/<slug>/<version>.zip`. Resolve a package by kind, slug and version. Plugin clients can ignore this field. The offline v1 file remains plugin-only, including its revocations.
+
+Store sources at `themes/<slug>/<version>/package/` with theme.json, layouts/base.html, LICENSE and NOTICE. The directory and listing define the slug. The manifest supplies the version. The release lock uses `theme/<slug>@<version>`. A withdrawal uses type `theme` in revoked.json and only affects that kind. The same signature, generation and expiration cover both arrays.
 
 ## Signed delivery
 

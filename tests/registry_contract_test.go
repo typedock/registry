@@ -2,6 +2,7 @@
 package registry
 
 import (
+	"encoding/json"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -15,6 +16,7 @@ import (
 	"github.com/typedock/typedock/internal/core"
 	"github.com/typedock/typedock/internal/db"
 	"github.com/typedock/typedock/internal/plugin"
+	"github.com/typedock/typedock/internal/theme"
 	"github.com/typedock/typedock/internal/update"
 )
 
@@ -47,6 +49,33 @@ func TestRegistryDistribution(t *testing.T) {
 	for _, p := range verified.Catalog.Plugins {
 		for i := range p.Releases {
 			if _, err := client.DownloadReleaseZip(t.Context(), p.Slug, &p.Releases[i]); err != nil { t.Fatal(err) }
+		}
+	}
+	// The pinned client verifies the whole catalog but exposes only plugins.
+	var catalog struct {
+		Themes []struct {
+			Slug string
+			Releases []struct {
+				Version string
+				Path string `json:"download_path"`
+			}
+		}
+	}
+	if err := json.Unmarshal(raw, &catalog); err != nil { t.Fatal(err) }
+	for _, item := range catalog.Themes {
+		for _, rel := range item.Releases {
+			t.Run(item.Slug+"@"+rel.Version, func(t *testing.T) {
+				dir := t.TempDir()
+				if err := os.CopyFS(filepath.Join(dir, "default"), os.DirFS("../../themes/default")); err != nil { t.Fatal(err) }
+				loader := theme.NewLoader(dir, site, component.NewSlotService(database))
+				data, err := os.ReadFile(filepath.Join(root, "v2", rel.Path))
+				if err != nil { t.Fatal(err) }
+				for _, replace := range []bool{false, true} {
+					man, _, err := loader.InstallZip(data, item.Slug, replace, "registry-ci")
+					if err != nil { t.Fatal(err) }
+					if man.Slug != item.Slug || man.Version != rel.Version { t.Fatal("theme identity mismatch") }
+				}
+			})
 		}
 	}
 	if entry, found := verified.Catalog.PluginBySlug("last-updated"); found && len(entry.Releases) == 0 && len(entry.Revoked) > 0 { t.Skip("Plugin withdrawn") }

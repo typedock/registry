@@ -1,11 +1,15 @@
 # TypeDock Registry
 
-Official plugins for [TypeDock](https://github.com/typedock/typedock). Registry v1 is an offline build and verification workflow. The first two packages preserve the original plugin identifiers, versions, and runtime files from [v0.8.1](https://github.com/typedock/typedock/tree/bc6ec46e53e0453a94f988d440e5896123c490e2). Existing TypeDock distributions still include their bundled copies.
+Official plugins and themes for [TypeDock](https://github.com/typedock/typedock). Registry v1 is an offline build and verification workflow. The first two packages preserve the original plugin identifiers, versions, and runtime files from [v0.8.1](https://github.com/typedock/typedock/tree/bc6ec46e53e0453a94f988d440e5896123c490e2). Existing TypeDock distributions still include their bundled copies.
 
 | Plugin | Version | Storage and integration |
 | --- | --- | --- |
 | [Form Block](plugins/form/2.0.1/README.md) | 2.0.1 | Writable KV, personal data, optional email and webhooks |
 | [URL Redirects](plugins/redirect/2.0.0/README.md) | 2.0.0 | Writable KV for rules and hit counts |
+
+## Themes
+
+[Kinari 1.1.0](themes/kinari/1.1.0/README.md) is a magazine theme in English and Japanese. After publication, find it under `themes` in the [signed v2 catalog](https://registry.typedock.com/v2/catalog.json). Verify the catalog signature and release digest before uploading the ZIP through the theme manager. The 0.9.0 plugin catalog UI does not install themes.
 
 ## Build locally
 
